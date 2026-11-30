@@ -47,11 +47,16 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 160ms var(--ease-out);
 }
 
-.toolbar-button:active:not(:disabled) {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .toolbar-button {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .toolbar-button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 .toolbar-button:hover:not(:disabled) {

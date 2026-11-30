@@ -173,6 +173,7 @@ a:focus-visible {
   margin: 0;
   padding: 0 6px 8px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .row,
@@ -369,15 +370,11 @@ a.ghost-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ghost-button,
-  .toolbar-button,
-  .mode-button {
+  .ghost-button {
     transition: none;
   }
 
-  .ghost-button:active:not(:disabled),
-  .toolbar-button:active:not(:disabled),
-  .mode-button:active:not(:disabled) {
+  .ghost-button:active:not(:disabled) {
     transform: none;
   }
 

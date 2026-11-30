@@ -842,6 +842,15 @@ class BoostPicker {
         currentRules.find(
           (rule) => rule.type === payload.type && rule.selector === payload.selector,
         ) ?? null;
+      const priorText = session?.editsText ? appliedText.get(session.target) : undefined;
+      const textPreview =
+        payload.type === "text" && session?.editsText
+          ? {
+              target: session.target,
+              originalText:
+                priorText?.text === session.originalText ? priorText.originalText : session.originalText,
+            }
+          : null;
       const response = await createBoost(payload);
       if (!response.rule) {
         await Promise.all(saved.map(revertSavedRule));
@@ -850,6 +859,17 @@ class BoostPicker {
         this.closeEditSession();
         this.updateHud(response.error ?? SAVE_FAILED_MESSAGE);
         return;
+      }
+      if (
+        textPreview &&
+        response.rule.type === "text" &&
+        textPreview.target.textContent === response.rule.newText
+      ) {
+        appliedText.set(textPreview.target, {
+          ruleId: response.rule.id,
+          text: response.rule.newText,
+          originalText: textPreview.originalText,
+        });
       }
       saved.push({ ruleId: response.rule.id, previous });
     }
@@ -1894,7 +1914,28 @@ function normalizeText(value: string): string {
 // rule's newText is edited on the manage page, the open tab still shows the old
 // replacement — which no longer matches originalText — so this lets the next pass
 // recognize the element as still showing exactly what Zap wrote and re-replace it.
-const appliedText = new WeakMap<Element, { ruleId: string; text: string }>();
+const appliedText = new WeakMap<Element, { ruleId: string; text: string; originalText: string }>();
+
+function restoreAppliedText(element: Element, ruleId: string): void {
+  const applied = appliedText.get(element);
+  if (applied?.ruleId !== ruleId) {
+    return;
+  }
+  // The site may have re-rendered the label since Zap last wrote it.
+  if (element.textContent === applied.text && element.childElementCount === 0) {
+    element.textContent = applied.originalText;
+  }
+  appliedText.delete(element);
+}
+
+function restoreRemovedTextRules(nextRules: BoostRule[]): void {
+  const nextIds = new Set(nextRules.map((rule) => rule.id));
+  for (const rule of currentRules) {
+    if (rule.type === "text" && !nextIds.has(rule.id) && isSelectorValid(rule.selector)) {
+      document.querySelectorAll(rule.selector).forEach((element) => restoreAppliedText(element, rule.id));
+    }
+  }
+}
 
 function applyTextRules(rules: BoostRule[]): void {
   for (const rule of rules) {
@@ -1905,33 +1946,28 @@ function applyTextRules(rules: BoostRule[]): void {
     const off = rule.disabled === true || sitePaused;
     const originalText = normalizeText(rule.originalText);
     document.querySelectorAll(rule.selector).forEach((element) => {
-      const current = element.textContent ?? "";
-      const applied = appliedText.get(element);
-      // Turning a text boost off should look like deleting it: put the site's text
-      // back, but only while the element still shows exactly what Zap wrote.
       if (off) {
-        if (applied?.ruleId === rule.id && applied.text === current && rule.originalText) {
-          element.textContent = rule.originalText;
-          appliedText.delete(element);
-        }
+        restoreAppliedText(element, rule.id);
         return;
       }
+      const current = element.textContent ?? "";
       if (current === rule.newText) {
-        // Record HUD-previewed text too, so a later edit can still find the element.
-        if (!applied) {
-          appliedText.set(element, { ruleId: rule.id, text: current });
-        }
         return;
       }
       // Only replace the text the rule was made for, so content the site has since
       // changed (a counter, a timestamp, a different item) isn't overwritten. An
       // element still showing this rule's previous rewrite counts as unchanged too.
+      const applied = appliedText.get(element);
       const stillOurs = applied?.ruleId === rule.id && applied.text === current;
       if (!stillOurs && originalText && normalizeText(current) !== originalText) {
         return;
       }
       element.textContent = rule.newText;
-      appliedText.set(element, { ruleId: rule.id, text: rule.newText });
+      appliedText.set(element, {
+        ruleId: rule.id,
+        text: rule.newText,
+        originalText: stillOurs ? applied.originalText : current,
+      });
     });
   }
 }
@@ -1944,7 +1980,9 @@ async function refreshAppliedRules(): Promise<void> {
   if (sitePaused) {
     picker.exit();
   }
-  currentRules = allRules.filter((rule) => rule.siteKey === siteKey);
+  const nextRules = allRules.filter((rule) => rule.siteKey === siteKey);
+  restoreRemovedTextRules(nextRules);
+  currentRules = nextRules;
   renderSavedCss(currentRules);
   applyTextRules(currentRules);
 }
