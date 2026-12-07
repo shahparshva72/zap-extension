@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zap — Boost any webpage</title>
-<meta name="description" content="Zap is a Chromium Manifest V3 extension for boosting webpages, inspired by Arc Browser's Boosts. Zap elements, recolor, change fonts, edit text — saved per-site.">
+<meta name="description" content="Zap is a Chromium Manifest V3 extension for boosting webpages, inspired by Arc Browser's Boosts. Remove elements, recolor, change fonts, edit text, adjust styles, or write custom CSS — saved per site.">
 <link rel="icon" href="assets/zap-mark.svg" type="image/svg+xml">
 <style>
   :root {
@@ -48,6 +48,7 @@
   }
   .card h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--accent); }
   .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  #whats-new { margin-top: 48px; margin-bottom: 48px; }
   .shots { display: grid; gap: 20px; }
   .shot img {
     width: 100%; border-radius: 14px; border: 1px solid var(--border);
@@ -71,9 +72,9 @@
 <header class="wrap">
   <img class="logo" src="assets/logo.png" alt="Zap logo">
   <h1>Zap</h1>
-  <p class="tagline">Boost any webpage. Zap a stray element, recolor something, swap the font, or fix a label — saved per-site so it stays boosted on every visit. Inspired by Arc Browser's Boosts.</p>
+  <p class="tagline">Boost any webpage. Zap a stray element, recolor something, swap the font, edit text, adjust styles, or write custom CSS — saved per site. Inspired by Arc Browser's Boosts.</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/shahparshva72/zap-extension/releases/latest">Download latest release</a>
+    <a class="btn primary" href="https://github.com/shahparshva72/zap-extension/releases/download/v0.2.0/zap-extension-v0.2.0.zip">Download v0.2.0</a>
     <a class="btn ghost" href="https://github.com/shahparshva72/zap-extension">View source on GitHub</a>
   </div>
 </header>
@@ -85,8 +86,17 @@
     <div class="card"><h3>🎨 Recolor</h3><p>Set an element's text or background color with a live preview, or recolor the whole page.</p></div>
     <div class="card"><h3>🔤 Font</h3><p>Pick a preset or type any CSS font stack and preview it before saving.</p></div>
     <div class="card"><h3>✏️ Text</h3><p>Rewrite a label's text. It re-applies even if the site's JavaScript redraws it.</p></div>
-    <div class="card"><h3>🧩 Style</h3><p>No-code sliders for size, weight, spacing, padding, corners, and more.</p></div>
-    <div class="card"><h3>📜 CSS</h3><p>A whole-site stylesheet editor for anything else. Click an element to insert its selector.</p></div>
+    <div class="card"><h3>🧩 Style</h3><p>Adjust font size and weight, spacing, padding, corner radius, opacity, and alignment with live previews and no code.</p></div>
+    <div class="card"><h3>📜 CSS</h3><p>Write a custom stylesheet for each site. Click an element while the editor is open to insert its selector.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="whats-new">
+  <h2>What’s new in v0.2.0</h2>
+  <div class="cards">
+    <div class="card"><h3>Edit and pause boosts</h3><p>Edit saved Recolor, Font, Text, Style, and CSS boosts without recreating them. Turn individual boosts off and back on, or pause and resume all boosts for a site without deleting anything.</p></div>
+    <div class="card"><h3>A more adaptable layout</h3><p>The boost toolbar and manager handle narrow windows, long labels, and right-to-left text better. Motion respects your reduced-motion preference.</p></div>
+    <div class="card"><h3>More reliable boosts</h3><p>Undo brings back a boost’s previous values after you re-save it, and Restore returns original text without a reload. Malformed imported selectors no longer break other boosts, styles recover when a site rewrites its page head, and Zap better handles oversized text and randomly generated element IDs.</p></div>
   </div>
 </section>
 
@@ -104,7 +114,7 @@
 <section class="wrap" id="install">
   <h2>Install</h2>
   <ol class="steps">
-    <li>Download the latest <code>zap-extension-v*.zip</code> from the <a href="https://github.com/shahparshva72/zap-extension/releases/latest">Releases page</a> and unzip it.</li>
+    <li>Download <a href="https://github.com/shahparshva72/zap-extension/releases/download/v0.2.0/zap-extension-v0.2.0.zip"><code>zap-extension-v0.2.0.zip</code></a> and unzip it. See <a href="https://github.com/shahparshva72/zap-extension/releases/tag/v0.2.0">the v0.2.0 release</a> for details.</li>
     <li>Open <code>chrome://extensions</code> in Chrome, Arc, Edge, or Brave and turn on <code>Developer mode</code>.</li>
     <li>Click <code>Load unpacked</code> and select the unzipped folder (the one containing <code>manifest.json</code>).</li>
     <li>Pin Zap from the extensions menu, open any page, and press <code>Boost mode</code>.</li>
